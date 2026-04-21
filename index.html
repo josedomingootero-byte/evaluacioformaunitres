@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Formativa — Módulo 3</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #3b82f6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --text: #334155;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .eval-u3-container {
+            width: 100%;
+            max-width: 850px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+
+        .eval-header {
+            background: var(--primary);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .eval-header h2 { margin: 0; font-size: 1.8rem; }
+        .eval-header p { margin: 10px 0 0; opacity: 0.9; }
+
+        .eval-stats {
+            display: flex;
+            justify-content: space-around;
+            background: #f1f5f9;
+            padding: 15px;
+            border-bottom: 1px solid #cbd5e1;
+            font-size: 0.9em;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .progress-container {
+            width: 100%;
+            background: #e2e8f0;
+            height: 8px;
+        }
+
+        .progress-fill {
+            width: 0%;
+            background: var(--success);
+            height: 100%;
+            transition: width 0.4s ease;
+        }
+
+        .eval-body {
+            padding: 40px;
+            min-height: 300px;
+        }
+
+        .q-text {
+            font-size: 1.25em;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #1e293b;
+            line-height: 1.4;
+        }
+
+        .opt-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .opt-item {
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .opt-item:hover:not(.disabled) {
+            background: #eff6ff;
+            border-color: var(--secondary);
+            transform: translateX(5px);
+        }
+
+        .opt-item.correct {
+            background: #dcfce7;
+            border-color: var(--success);
+            color: #166534;
+        }
+
+        .opt-item.incorrect {
+            background: #fee2e2;
+            border-color: var(--danger);
+            color: #991b1b;
+        }
+
+        .opt-item.disabled {
+            cursor: default;
+            opacity: 0.8;
+        }
+
+        .feedback-area {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            display: none;
+            animation: fadeIn 0.3s ease;
+            line-height: 1.5;
+        }
+
+        .fb-correct { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .fb-incorrect { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+        .btn-next {
+            display: block;
+            margin-top: 25px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            float: right;
+            transition: background 0.2s;
+        }
+
+        .btn-next:hover { background: var(--secondary); }
+
+        .results-screen {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .score-circle span { font-size: 0.8rem; text-transform: uppercase; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .clearfix::after {
+            content: "";
+            clear: both;
+            display: table;
+        }
+    </style>
+</head>
+<body>
+
+<div class="eval-u3-container" id="quiz-container">
+    <div class="eval-header">
+        <h2 style="margin:0;">Evaluación Formativa — Módulo 3</h2>
+        <p style="margin:5px 0 0 0;">El Proceso Administrativo en el Sector Público</p>
+    </div>
+    
+    <div class="eval-stats">
+        <span id="q-counter">📝 Pregunta 1 de 10</span>
+        <span>🔄 2 Intentos permitidos</span>
+        <span id="timer">⏱️ 15:00</span>
+        <span>🎯 Pass: 70%</span>
+    </div>
+
+    <div class="progress-container">
+        <div class="progress-fill" id="progress-bar"></div>
+    </div>
+
+    <div class="eval-body" id="quiz-body">
+        <!-- El contenido se genera con JavaScript -->
+    </div>
+    <div class="clearfix" style="padding: 0 40px 30px 40px;">
+        <button id="btn-next" class="btn-next" style="display:none;" onclick="handleNext()">Siguiente Pregunta</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "¿Cuál es el orden lógico y correcto de las etapas del proceso administrativo?",
+            options: [
+                "Organizar - Planear - Controlar - Dirigir",
+                "Planear - Organizar - Dirigir - Controlar",
+                "Dirigir - Planear - Organizar - Controlar",
+                "Controlar - Organizar - Planear - Dirigir"
+            ],
+            correct: 1,
+            feedback: "¡Correcto! El ciclo administrativo clásico (PODC) comienza con la definición de objetivos (Planeación), la estructuración de recursos (Organización), la ejecución liderada (Dirección) y la verificación de resultados (Control)."
+        },
+        {
+            q: "En el sector público, ¿qué etapa del proceso administrativo asegura que las acciones se ajusten al presupuesto y normativa legal?",
+            options: [
+                "Planeación",
+                "Dirección",
+                "Control",
+                "Organización"
+            ],
+            correct: 2,
+            feedback: "Correcto. El Control es fundamental para la transparencia y rendición de cuentas, verificando que el gasto y las acciones cumplan con la ley."
+        },
+        {
+            q: "¿Qué actividad es propia de la etapa de 'Organización'?",
+            options: [
+                "Definir la misión y visión institucional",
+                "Asignar roles, funciones y recursos a las unidades",
+                "Motivar al personal para cumplir metas",
+                "Comparar el desempeño real con el planeado"
+            ],
+            correct: 1,
+            feedback: "Efectivamente. Organizar implica distribuir el trabajo y los recursos entre los miembros de la entidad pública."
+        },
+        {
+            q: "¿Cuál es el propósito principal de la Planeación en la administración pública?",
+            options: [
+                "Sancionar a los funcionarios ineficientes",
+                "Establecer objetivos estratégicos y determinar el camino para lograrlos",
+                "Supervisar las tareas diarias de los empleados",
+                "Contratar nuevo personal para la organización"
+            ],
+            correct: 1,
+            feedback: "La Planeación permite anticipar el futuro y establecer estrategias para satisfacer las necesidades ciudadanas."
+        },
+        {
+            q: "La 'Dirección' se enfoca principalmente en:",
+            options: [
+                "El diseño de organigramas",
+                "El manejo de archivos contables",
+                "El liderazgo, la comunicación y la motivación de las personas",
+                "La elaboración de informes de auditoría"
+            ],
+            correct: 2,
+            feedback: "Correcto. La Dirección trata sobre el factor humano y cómo guiarlo hacia el logro de los objetivos comunes."
+        },
+        {
+            q: "¿Qué documento es esencial para la planeación operativa en el sector público?",
+            options: [
+                "El Reglamento Interno de Trabajo",
+                "El Plan Operativo Anual (POA)",
+                "El Manual de Funciones",
+                "La nómina de pagos"
+            ],
+            correct: 1,
+            feedback: "El POA es la herramienta donde se desglosan las metas y actividades que la entidad realizará en un año fiscal."
+        },
+        {
+            q: "El principio de 'Eficiencia' administrativa se refiere a:",
+            options: [
+                "Lograr los objetivos a cualquier costo",
+                "Hacer las cosas correctamente utilizando la menor cantidad de recursos posible",
+                "Cumplir únicamente con los requisitos legales",
+                "Expandir el tamaño de la organización"
+            ],
+            correct: 1,
+            feedback: "La eficiencia busca optimizar el uso de los recursos públicos (tiempo, dinero, talento) para generar el mayor impacto social."
+        },
+        {
+            q: "¿A qué fase corresponde la toma de medidas correctivas cuando se detecta una desviación?",
+            options: [
+                "Planeación",
+                "Organización",
+                "Dirección",
+                "Control"
+            ],
+            correct: 3,
+            feedback: "El Control no solo detecta errores, sino que permite corregir el rumbo para asegurar que se cumplan los objetivos."
+        },
+        {
+            q: "¿Qué característica diferencia al proceso administrativo público del privado?",
+            options: [
+                "No utiliza la planeación",
+                "Está estrictamente regulado por el derecho público y la ley",
+                "No requiere de liderazgo",
+                "No tiene procesos de evaluación"
+            ],
+            correct: 1,
+            feedback: "A diferencia del sector privado, el público se rige por el Principio de Legalidad: solo se puede hacer lo que la ley permite expresamente."
+        },
+        {
+            q: "¿Cuál de estos es un ejemplo de control externo en la administración pública?",
+            options: [
+                "La autoevaluación del jefe de área",
+                "Las auditorías de la Contraloría General",
+                "La supervisión del director de la entidad",
+                "La planificación del presupuesto"
+            ],
+            correct: 1,
+            feedback: "La Contraloría realiza el control externo para vigilar el correcto uso de los fondos públicos."
+        }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let answered = false;
+
+    function initQuiz() {
+        renderQuestion();
+        startTimer(900); // 15 minutos
+    }
+
+    function renderQuestion() {
+        answered = false;
+        const qData = questions[currentIdx];
+        const body = document.getElementById('quiz-body');
+        const nextBtn = document.getElementById('btn-next');
+        const counter = document.getElementById('q-counter');
+        const progress = document.getElementById('progress-bar');
+
+        // Actualizar UI básica
+        counter.innerText = `📝 Pregunta ${currentIdx + 1} de ${questions.length}`;
+        progress.style.width = `${((currentIdx) / questions.length) * 100}%`;
+        nextBtn.style.display = 'none';
+
+        // Generar HTML de la pregunta
+        let html = `<div class="q-text">${currentIdx + 1}. ${qData.q}</div>`;
+        html += `<div class="opt-list">`;
+        qData.options.forEach((opt, index) => {
+            html += `<div class="opt-item" onclick="checkAnswer(${index}, this)">${String.fromCharCode(65 + index)}) ${opt}</div>`;
+        });
+        html += `</div>`;
+        html += `<div id="fb-box" class="feedback-area"></div>`;
+
+        body.innerHTML = html;
+    }
+
+    window.checkAnswer = function(selectedIdx, element) {
+        if (answered) return;
+        answered = true;
+
+        const qData = questions[currentIdx];
+        const fbBox = document.getElementById('fb-box');
+        const nextBtn = document.getElementById('btn-next');
+        const items = document.querySelectorAll('.opt-item');
+
+        items.forEach(item => item.classList.add('disabled'));
+
+        if (selectedIdx === qData.correct) {
+            element.classList.add('correct');
+            fbBox.innerHTML = `<strong>¡Correcto!</strong> ${qData.feedback}`;
+            fbBox.className = 'feedback-area fb-correct';
+            score++;
+        } else {
+            element.classList.add('incorrect');
+            items[qData.correct].classList.add('correct');
+            fbBox.innerHTML = `<strong>Incorrecto.</strong> ${qData.feedback}`;
+            fbBox.className = 'feedback-area fb-incorrect';
+        }
+
+        fbBox.style.display = 'block';
+        nextBtn.style.display = 'block';
+        
+        // Si es la última pregunta, cambiar texto del botón
+        if (currentIdx === questions.length - 1) {
+            nextBtn.innerText = "Finalizar Evaluación";
+        }
+    };
+
+    window.handleNext = function() {
+        if (currentIdx < questions.length - 1) {
+            currentIdx++;
+            renderQuestion();
+        } else {
+            showResults();
+        }
+    };
+
+    function showResults() {
+        const body = document.getElementById('quiz-body');
+        const nextBtn = document.getElementById('btn-next');
+        const progress = document.getElementById('progress-bar');
+        const stats = document.querySelector('.eval-stats');
+        
+        progress.style.width = '100%';
+        nextBtn.style.display = 'none';
+        stats.style.display = 'none';
+
+        const finalPercent = Math.round((score / questions.length) * 100);
+        const passed = finalPercent >= 70;
+
+        body.innerHTML = `
+            <div class="results-screen">
+                <div class="score-circle">
+                    ${finalPercent}%
+                    <span>Resultado</span>
+                </div>
+                <h2>${passed ? '¡Felicidades, Aprobaste!' : 'No has alcanzado el puntaje mínimo'}</h2>
+                <p>Has respondido correctamente ${score} de ${questions.length} preguntas.</p>
+                <div class="feedback-area ${passed ? 'fb-correct' : 'fb-incorrect'}" style="display:block; margin-bottom: 20px;">
+                    ${passed ? 
+                        'Has demostrado un buen dominio del proceso administrativo en el sector público.' : 
+                        'Te recomendamos repasar los conceptos de las etapas PODC y la normativa legal administrativa.'}
+                </div>
+                <button class="btn-next" style="float:none; display:inline-block;" onclick="location.reload()">Reintentar Evaluación</button>
+            </div>
+        `;
+    }
+
+    function startTimer(duration) {
+        let timer = duration, minutes, seconds;
+        const display = document.getElementById('timer');
+        const interval = setInterval(function () {
+            minutes = parseInt(timer / 60, 10);
+            seconds = parseInt(timer % 60, 10);
+
+            minutes = minutes < 10 ? "0" + minutes : minutes;
+            seconds = seconds < 10 ? "0" + seconds : seconds;
+
+            display.textContent = "⏱️ " + minutes + ":" + seconds;
+
+            if (--timer < 0) {
+                clearInterval(interval);
+                alert("¡El tiempo ha terminado!");
+                showResults();
+            }
+        }, 1000);
+    }
+
+    window.onload = initQuiz;
+</script>
+
+</body>
+</html>
